@@ -1,4 +1,4 @@
 # keymap-drawer settings (only what differs from the defaults)
 parse_config:
   raw_binding_map:
-    "&ind_bat": "Battery"
+    "&battery_level": "Battery"

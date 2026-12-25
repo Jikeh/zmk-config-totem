@@ -180,6 +180,15 @@
     };
 
     macros {
+        // Wraps the LED widget's &ind_bat (defined outside this file) so the
+        // keymap editor recognises it as a key with no parameters.
+        battery_level: battery_level {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&ind_bat>;
+            label = "BATTERY_LEVEL";
+        };
+
         macro_ParenthesisAndCenter: macro_ParenthesisAndCenter {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
@@ -240,7 +249,7 @@
             bindings = <
         &kp F1          &kp F2      &kp F3       &kp F4      &kp F5      &kp F6            &kp F7      &kp F8      &kp F9      &kp F10
         &bt BT_CLR_ALL  &bt BT_CLR  &bt BT_NXT   &bt BT_PRV  &mkp MB4    &bootloader       &mkp LCLK   &mkp MCLK   &mkp RCLK   &kp PRINTSCREEN
-&trans  &sys_reset      &trans      &bootloader  &ind_bat    &mkp MB5    &kp C_PLAY_PAUSE  &kp C_PREV  &kp C_NEXT  &sys_reset  &kp SCROLLLOCK   &kp PAUSE_BREAK
+&trans  &sys_reset      &trans      &bootloader  &battery_level  &mkp MB5    &kp C_PLAY_PAUSE  &kp C_PREV  &kp C_NEXT  &sys_reset  &kp SCROLLLOCK   &kp PAUSE_BREAK
                                     &trans       &trans      &trans      &trans            &trans      &trans
             >;
         };

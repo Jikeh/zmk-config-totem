@@ -37,7 +37,7 @@ The keymap lives on the central, which is the left half or the dongle. For ZMK S
 
 Each XIAO's onboard RGB LED shows battery level: **green** above 80 %, **yellow** 20–80 %, **red** below 20 %. It uses [zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget).
 
-- **On demand:** hold L1 + L2 to reach L3, then press **V** (`&ind_bat`).
+- **On demand:** hold L1 + L2 to reach L3, then press **V** (`&battery_level`).
   - With the dongle, the dongle's LED blinks the left half's level, then the right half's. Magenta means that half isn't connected.
   - Direct Bluetooth: the left half's LED blinks its own level, then the right half's.
 - **On power-up**, each half blinks its own level. Below 5 % a half blinks red periodically.
