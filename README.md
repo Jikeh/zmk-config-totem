@@ -1,6 +1,8 @@
 # ZMK config for the GEIST TOTEM (wireless)
 
-> **Branch `dongle`:** setup with the keeb.supply wireless dongle (a third XIAO nRF52840 on USB). The dongle connects to the computer and both halves connect to it, which saves battery on the left half. For the setup without a dongle, use the `main` branch.
+It builds firmware for two setups side by side:
+- **Direct Bluetooth:** the left half connects to the computer.
+- **With the keeb.supply wireless dongle:** a third XIAO nRF52840 plugged into USB connects to the computer, and both halves connect to it. The left half then uses less battery.
 
 [TOTEM](https://github.com/GEIGEIGEIST/TOTEM) is a 38-key split keyboard. This config is for the wireless build with two Seeed XIAO nRF52840 (BLE) controllers, on the current ZMK `main`. The keymap is ported from my [Eyelash Corne config](https://github.com/Jikeh/zmk-new_corne/tree/38-experimental).
 
@@ -16,25 +18,20 @@ The picture above is regenerated from the keymap on every change by [keymap-draw
 
 ## Flashing
 
-1. Open **Actions**, select the latest **Build ZMK firmware** run for the `dongle` branch, and download the `firmware_totem_dongle` artifact.
+1. Open **Actions**, select the latest **Build ZMK firmware** run, and download the `firmware_totem` artifact.
 2. Plug in one device and double-press its reset button. A USB drive appears.
-3. First flash `settings_reset.uf2` on **all three** devices: dongle, left and right. Do this again every time you switch between `main` and `dongle`.
-4. Then flash:
+3. Flash `settings_reset.uf2` on **every device** you'll use. Do this the first time, and every time you switch setups.
+4. Flash the files for your setup:
 
-| Device     | File |
-|------------|------|
-| Dongle     | `totem_dongle.uf2`, or `totem_dongle_studio.uf2` for ZMK Studio |
-| Left half  | `totem_left_peripheral.uf2` |
-| Right half | `totem_right.uf2` |
+| Device     | Direct Bluetooth | With the dongle |
+|------------|------------------|-----------------|
+| Dongle     | none             | `totem_dongle.uf2`, or `totem_dongle_studio.uf2` for ZMK Studio |
+| Left half  | `totem_left.uf2`, or `totem_left_studio.uf2` for ZMK Studio | `totem_left_peripheral.uf2` |
+| Right half | `totem_right.uf2` | `totem_right.uf2` (same file) |
 
-5. Remove TOTEM from your computer's Bluetooth devices. Plug the dongle into the computer, then switch on both halves. They connect to the dongle by themselves.
+5. Remove TOTEM from your computer's Bluetooth devices. For direct Bluetooth, pair with TOTEM. With the dongle, plug the dongle in and switch on both halves. They connect to it by themselves.
 
-The keymap lives on the dongle. To use ZMK Studio, connect the **dongle** over USB, not the left half. The keyboard doesn't work without the dongle. To go back, flash the `main` branch's firmware, after `settings_reset`.
-
-## Switching between the two setups
-
-- `main` and `dongle` share the same keymap file. After editing the keymap on one branch, bring it to the other with `git checkout dongle && git merge main` (or the other way round). On GitHub you can also open a pull request from one branch into the other.
-- In the keymap editor, pick the branch to edit in the branch selector.
+The keymap lives on the central, which is the left half or the dongle. For ZMK Studio, connect that device over USB. In the dongle setup, the keyboard doesn't work without the dongle.
 
 ## Layout of the repo
 

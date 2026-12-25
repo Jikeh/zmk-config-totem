@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: MIT
 
-# The dongle is the central (connects to the computer). On this branch the left
-# half is built with CONFIG_ZMK_SPLIT_ROLE_CENTRAL=n (see build.yaml), so both
-# halves are peripherals. The left-central defaults below are what the main
-# branch (no dongle) uses.
+# Without the dongle, the left half is the central (connects to the computer).
+# With the dongle, the dongle is the central and the left half is built with
+# CONFIG_ZMK_SPLIT_ROLE_CENTRAL=n (totem_left_peripheral in build.yaml).
 
 if SHIELD_TOTEM_LEFT || SHIELD_TOTEM_DONGLE
 

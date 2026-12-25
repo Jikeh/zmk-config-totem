@@ -1,11 +1,16 @@
-# Dongle setup (this branch). Each entry produces one .uf2 file in the
-# "firmware_totem_dongle" artifact of the Actions run.
+# Each entry produces one .uf2 file in the "firmware_totem" artifact of the Actions run.
 #
-# Flash: totem_dongle (or totem_dongle_studio) on the dongle,
-#        totem_left_peripheral on the left half, totem_right on the right half.
-# Flash settings_reset on all three first, and whenever you switch between
-# this branch and main (the setup without a dongle).
+# Two setups, built side by side. Flash settings_reset on every device
+# whenever you switch between them.
+#
+#   With the dongle:    totem_dongle (or totem_dongle_studio) on the dongle,
+#                       totem_left_peripheral on the left, totem_right on the right.
+#   Without the dongle: totem_left (or totem_left_studio) on the left,
+#                       totem_right on the right.
+#
+# totem_right is the same file in both setups.
 include:
+  # --- With the dongle ---
   - board: xiao_ble//zmk
     shield: totem_dongle
     artifact-name: totem_dongle
@@ -15,15 +20,28 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: totem_dongle_studio
-  # Both halves are peripherals that connect to the dongle.
+  # Left half as a peripheral of the dongle
   - board: xiao_ble//zmk
     shield: totem_left
     cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
     artifact-name: totem_left_peripheral
+
+  # --- Without the dongle ---
+  - board: xiao_ble//zmk
+    shield: totem_left
+    artifact-name: totem_left
+  # Left half with ZMK Studio enabled
+  - board: xiao_ble//zmk
+    shield: totem_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: totem_left_studio
+
+  # --- Both setups ---
   - board: xiao_ble//zmk
     shield: totem_right
     artifact-name: totem_right
-  # Clears saved Bluetooth pairings and settings.
+  # Clears saved Bluetooth pairings and settings. Flash on every device, then the normal firmware.
   - board: xiao_ble//zmk
     shield: settings_reset
     artifact-name: settings_reset
