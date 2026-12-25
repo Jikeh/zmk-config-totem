@@ -1,0 +1,229 @@
+layout: {zmk_keyboard: totem}
+layers:
+  QWERTY:
+  - Q
+  - W
+  - E
+  - R
+  - T
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - A
+  - S
+  - D
+  - F
+  - G
+  - H
+  - J
+  - K
+  - L
+  - {t: ':', s: ;}
+  - LCTRL
+  - Z
+  - X
+  - C
+  - V
+  - B
+  - N
+  - M
+  - ','
+  - .
+  - '`'
+  - ''''
+  - {t: ESCAPE, h: LEFT SHIFT}
+  - L1
+  - {t: SPACE, h: LEFT ALT}
+  - SPACE
+  - L2
+  - ENTER
+  L1:
+  - {t: '1', s: F1}
+  - {t: '2', s: F2}
+  - {t: '3', s: F3}
+  - {t: '4', s: F4}
+  - {t: '5', s: F5}
+  - ESC
+  - '&mkp LCLK'
+  - '&mmv MOVE_UP'
+  - '&mkp RCLK'
+  - {t: ▽, type: trans}
+  - ENTER
+  - HOME
+  - UP
+  - END
+  - /
+  - {t: ▽, type: trans}
+  - '&mmv MOVE_LEFT'
+  - '&mmv MOVE_DOWN'
+  - '&mmv MOVE_RIGHT'
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - BACKSPACE
+  - LEFT
+  - DOWN
+  - RIGHT
+  - DELETE
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - PG DN
+  - LEFT SHIFT
+  - {type: held}
+  - {t: ▽, type: trans}
+  - LEFT WIN
+  - {t: ▽, type: trans}
+  - RIGHT ALT
+  L2:
+  - '!'
+  - '@'
+  - '#'
+  - $
+  - '%'
+  - +
+  - '7'
+  - '8'
+  - '9'
+  - '*'
+  - '"'
+  - _
+  - '['
+  - (
+  - '{'
+  - '='
+  - '4'
+  - '5'
+  - '6'
+  - \
+  - {t: ▽, type: trans}
+  - ''''
+  - '-'
+  - ']'
+  - )
+  - '}'
+  - '0'
+  - '1'
+  - '2'
+  - '3'
+  - '&'
+  - ^
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {type: held}
+  - {t: ▽, type: trans}
+  L3:
+  - F1
+  - F2
+  - F3
+  - F4
+  - F5
+  - F6
+  - F7
+  - F8
+  - F9
+  - F10
+  - BT CLR ALL
+  - BT CLR
+  - BT NXT
+  - BT PRV
+  - '&mkp MB4'
+  - '&bootloader'
+  - '&mkp LCLK'
+  - '&mkp MCLK'
+  - '&mkp RCLK'
+  - PRINTSCREEN
+  - {t: ▽, type: trans}
+  - '&sys_reset'
+  - {t: ▽, type: trans}
+  - '&bootloader'
+  - {t: ▽, type: trans}
+  - '&mkp MB5'
+  - PLAY PAUSE
+  - PREV
+  - NEXT
+  - '&sys_reset'
+  - SCROLLLOCK
+  - PAUSE BREAK
+  - {t: ▽, type: trans}
+  - {type: held}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {type: held}
+  - {t: ▽, type: trans}
+  L5 temp:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - '0'
+  - BT CLR ALL
+  - {t: BT, h: '0'}
+  - {t: BT, h: '1'}
+  - {t: BT, h: '2'}
+  - {t: BT, h: '3'}
+  - LEFT
+  - DOWN
+  - UP
+  - RIGHT
+  - HOME
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - END
+  - PG DN
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - INS
+  - DEL
+  - {t: ▽, type: trans}
+combos:
+- p: [30, 31]
+  k: RIGHT SHIFT
+- p: [28, 29]
+  k: LEFT ARROW
+- p: [30, 29]
+  k: RIGHT ARROW
+- p: [3, 4]
+  k: Ctl+Sft+T
+- p: [11, 12]
+  k: Alt+Sft+UP
+  l: [L1]
+- p: [22, 23]
+  k: Sft+Alt+DOWN
+  l: [L1]
+- p: [13, 24]
+  k: '&macro_ParenthesisAndCenter'
+  l: [L2]
+- p: [12, 23]
+  k: '&macro_BracketsAndCenter'
+  l: [L2]
+- p: [14, 25]
+  k: '&macro_CurlBracketsAndCenter'
+  l: [L2]
+- p: [0, 1]
+  k: TAB
+- p: [21, 22]
+  k: LEFT WIN
+- p: [16, 17]
+  k: BACKSPACE
+- p: [17, 18]
+  k: DELETE

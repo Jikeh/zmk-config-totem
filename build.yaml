@@ -1,0 +1,15 @@
+# Each entry produces one .uf2 file in the "firmware" artifact of the Actions run.
+include:
+  - board: xiao_ble//zmk
+    shield: totem_left
+  - board: xiao_ble//zmk
+    shield: totem_right
+  # Left half with ZMK Studio enabled: live keymap editing over USB at https://zmk.studio
+  - board: xiao_ble//zmk
+    shield: totem_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: totem_left_studio
+  # Clears saved Bluetooth pairings and settings. Flash on both halves, then reflash the normal firmware.
+  - board: xiao_ble//zmk
+    shield: settings_reset
