@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: MIT
 
-if SHIELD_TOTEM_LEFT
+# The dongle is the central (connects to the computer). On this branch the left
+# half is built with CONFIG_ZMK_SPLIT_ROLE_CENTRAL=n (see build.yaml), so both
+# halves are peripherals. The left-central defaults below are what the main
+# branch (no dongle) uses.
+
+if SHIELD_TOTEM_LEFT || SHIELD_TOTEM_DONGLE
 
 config ZMK_KEYBOARD_NAME
     default "TOTEM"
@@ -10,7 +15,22 @@ config ZMK_SPLIT_ROLE_CENTRAL
 
 endif
 
-if SHIELD_TOTEM_LEFT || SHIELD_TOTEM_RIGHT
+if SHIELD_TOTEM_DONGLE
+
+# Two peripherals (left and right halves).
+config ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
+    default 2
+
+# 2 peripherals + 5 Bluetooth profiles.
+config BT_MAX_CONN
+    default 7
+
+config BT_MAX_PAIRED
+    default 7
+
+endif
+
+if SHIELD_TOTEM_LEFT || SHIELD_TOTEM_RIGHT || SHIELD_TOTEM_DONGLE
 
 config ZMK_SPLIT
     default y

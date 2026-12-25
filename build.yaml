@@ -1,15 +1,29 @@
-# Each entry produces one .uf2 file in the "firmware" artifact of the Actions run.
+# Dongle setup (this branch). Each entry produces one .uf2 file in the
+# "firmware_totem_dongle" artifact of the Actions run.
+#
+# Flash: totem_dongle (or totem_dongle_studio) on the dongle,
+#        totem_left_peripheral on the left half, totem_right on the right half.
+# Flash settings_reset on all three first, and whenever you switch between
+# this branch and main (the setup without a dongle).
 include:
   - board: xiao_ble//zmk
-    shield: totem_left
+    shield: totem_dongle
+    artifact-name: totem_dongle
+  # Dongle with ZMK Studio enabled: live keymap editing over USB at https://zmk.studio
   - board: xiao_ble//zmk
-    shield: totem_right
-  # Left half with ZMK Studio enabled: live keymap editing over USB at https://zmk.studio
-  - board: xiao_ble//zmk
-    shield: totem_left
+    shield: totem_dongle
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
-    artifact-name: totem_left_studio
-  # Clears saved Bluetooth pairings and settings. Flash on both halves, then reflash the normal firmware.
+    artifact-name: totem_dongle_studio
+  # Both halves are peripherals that connect to the dongle.
+  - board: xiao_ble//zmk
+    shield: totem_left
+    cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    artifact-name: totem_left_peripheral
+  - board: xiao_ble//zmk
+    shield: totem_right
+    artifact-name: totem_right
+  # Clears saved Bluetooth pairings and settings.
   - board: xiao_ble//zmk
     shield: settings_reset
+    artifact-name: settings_reset

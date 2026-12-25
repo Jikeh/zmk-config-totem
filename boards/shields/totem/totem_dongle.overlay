@@ -1,0 +1,28 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * TOTEM dongle: a XIAO nRF52840 on USB that acts as the central.
+ * Both keyboard halves connect to it as peripherals.
+ */
+
+#include "totem-layouts.dtsi"
+#include "totem-transform.dtsi"
+
+// The dongle has no keys of its own, so it gets a mock kscan.
+&totem_layout {
+    transform = <&default_transform>;
+};
+
+/ {
+    chosen {
+        zmk,kscan = &mock_kscan;
+        zmk,physical-layout = &totem_layout;
+    };
+
+    mock_kscan: kscan_mock {
+        compatible = "zmk,kscan-mock";
+        columns = <0>;
+        rows = <0>;
+        events = <0>;
+    };
+};
