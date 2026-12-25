@@ -14,7 +14,7 @@ The picture above is regenerated from the keymap on every change by [keymap-draw
 
 ## Flashing
 
-1. Open **Actions**, select the latest **Build ZMK firmware** run, and download the `firmware` artifact.
+1. Open **Actions**, select the latest **Build ZMK firmware** run, and download the `firmware_totem` artifact.
 2. Plug in one half and double-press its reset button. A USB drive appears.
 3. Copy the matching file onto it:
 
