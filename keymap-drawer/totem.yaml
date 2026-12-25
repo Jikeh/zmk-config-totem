@@ -142,7 +142,7 @@ layers:
   - '&sys_reset'
   - {t: ▽, type: trans}
   - '&bootloader'
-  - {t: ▽, type: trans}
+  - Battery
   - '&mkp MB5'
   - PLAY PAUSE
   - PREV
