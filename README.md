@@ -1,10 +1,10 @@
 # ZMK config for the GEIST TOTEM (wireless)
 
+[TOTEM](https://github.com/GEIGEIGEIST/TOTEM) is a 38-key split keyboard. This config is for the wireless build with two Seeed XIAO nRF52840 (BLE) controllers, on the current ZMK `main`. The keymap is ported from my [Eyelash Corne config](https://github.com/Jikeh/zmk-new_corne/tree/38-experimental).
+
 It builds firmware for two setups side by side:
 - **Direct Bluetooth:** the left half connects to the computer.
 - **With the keeb.supply wireless dongle:** a third XIAO nRF52840 plugged into USB connects to the computer, and both halves connect to it. The left half then uses less battery.
-
-[TOTEM](https://github.com/GEIGEIGEIST/TOTEM) is a 38-key split keyboard. This config is for the wireless build with two Seeed XIAO nRF52840 (BLE) controllers, on the current ZMK `main`. The keymap is ported from my [Eyelash Corne config](https://github.com/Jikeh/zmk-new_corne/tree/38-experimental).
 
 ![Keymap](keymap-drawer/totem.svg)
 
