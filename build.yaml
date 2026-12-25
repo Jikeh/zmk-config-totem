@@ -12,34 +12,34 @@
 include:
   # --- With the dongle ---
   - board: xiao_ble//zmk
-    shield: totem_dongle
+    shield: totem_dongle rgbled_adapter
     artifact-name: totem_dongle
   # Dongle with ZMK Studio enabled: live keymap editing over USB at https://zmk.studio
   - board: xiao_ble//zmk
-    shield: totem_dongle
+    shield: totem_dongle rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: totem_dongle_studio
   # Left half as a peripheral of the dongle
   - board: xiao_ble//zmk
-    shield: totem_left
+    shield: totem_left rgbled_adapter
     cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
     artifact-name: totem_left_peripheral
 
   # --- Without the dongle ---
   - board: xiao_ble//zmk
-    shield: totem_left
+    shield: totem_left rgbled_adapter
     artifact-name: totem_left
   # Left half with ZMK Studio enabled
   - board: xiao_ble//zmk
-    shield: totem_left
+    shield: totem_left rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: totem_left_studio
 
   # --- Both setups ---
   - board: xiao_ble//zmk
-    shield: totem_right
+    shield: totem_right rgbled_adapter
     artifact-name: totem_right
   # Clears saved Bluetooth pairings and settings. Flash on every device, then the normal firmware.
   - board: xiao_ble//zmk

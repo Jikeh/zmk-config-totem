@@ -33,6 +33,17 @@ The picture above is regenerated from the keymap on every change by [keymap-draw
 
 The keymap lives on the central, which is the left half or the dongle. For ZMK Studio, connect that device over USB. In the dongle setup, the keyboard doesn't work without the dongle.
 
+## Checking the battery
+
+Each XIAO's onboard RGB LED shows battery level: **green** above 80 %, **yellow** 20–80 %, **red** below 20 %. It uses [zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget).
+
+- **On demand:** hold L1 + L2 to reach L3, then press **V** (`&ind_bat`).
+  - With the dongle, the dongle's LED blinks the left half's level, then the right half's. Magenta means that half isn't connected.
+  - Direct Bluetooth: the left half's LED blinks its own level, then the right half's.
+- **On power-up**, each half blinks its own level. Below 5 % a half blinks red periodically.
+
+Connection-status blinks are hidden: their colours are set to off in `config/totem.conf`.
+
 ## Layout of the repo
 
 | Path | What it is |
@@ -40,7 +51,7 @@ The keymap lives on the central, which is the left half or the dongle. For ZMK S
 | `config/totem.keymap` | Keymap |
 | `config/totem.conf` | Firmware options: mouse keys, battery reporting for the halves. Deep sleep is set per device in `boards/shields/totem/*.conf` |
 | `config/totem.json` | Key positions for the keymap editor and keymap-drawer |
-| `config/west.yml` | ZMK version (`main`) |
+| `config/west.yml` | ZMK version (`main`) and the LED battery-indicator module |
 | `build.yaml` | Which firmware files GitHub Actions builds |
 | `boards/shields/totem/` | TOTEM hardware definition: matrix pins, transform, physical layout (for ZMK Studio), and the dongle (`totem_dongle.*`) |
 
