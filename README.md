@@ -46,7 +46,7 @@ Connection-status blinks are hidden: their colours are set to off in `config/tot
 
 ## Stats widget (dongle setup)
 
-The dongle firmware also reports stats over USB: battery per half, WPM, key presses, a per-key heatmap and presses per layer. [`glance/totem-stats.html`](glance/totem-stats.html) is a [Glance](https://github.com/glanceapp/glance) widget that reads them straight from the browser (WebHID), with no extra program. See [`glance/README.md`](glance/README.md) for setup.
+The dongle firmware also reports stats over USB: battery per half, WPM, key presses and uptime. [`glance/totem-stats.html`](glance/totem-stats.html) is a [Glance](https://github.com/glanceapp/glance) widget that reads them straight from the browser (WebHID), with no extra program. See [`glance/README.md`](glance/README.md) for setup.
 
 ## Layout of the repo
 

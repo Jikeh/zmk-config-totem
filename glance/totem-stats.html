@@ -5,175 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TOTEM</title>
 <!--
-  TOTEM stats widget for Glance.
+  TOTEM stats widget for Glance: battery of each half, WPM, key presses, uptime.
 
-  Reads battery, WPM and key counts from the TOTEM dongle over USB (WebHID),
-  straight from the browser. Nothing runs on the server: Glance only serves
-  this file. Put it in Glance's assets folder and add an iframe widget with
+  Reads the TOTEM dongle over USB (WebHID), straight from the browser. Glance only
+  serves this file: put it in Glance's assets folder and add an iframe widget with
   source /assets/totem-stats.html (see glance/README.md).
 
-  The dongle firmware side is src/totem_stats.c; the protocol is described there.
+  Inside Glance it loads Glance's own stylesheet and theme, so it looks like a
+  native widget. The dongle side is src/totem_stats.c (protocol described there).
 -->
 <style>
-  :root {
-    /* Fallbacks; replaced by Glance's theme colours when loaded inside Glance. */
-    --color-background: hsl(240 8% 9%);
-    --color-widget-background: hsl(240 8% 11%);
-    --color-widget-background-highlight: hsl(240 8% 16%);
-    --color-separator: hsl(240 8% 20%);
-    --color-text-base: hsl(240 8% 70%);
-    --color-text-highlight: hsl(240 8% 92%);
-    --color-text-subdue: hsl(240 8% 50%);
-    --color-primary: hsl(43 50% 70%);
-    --color-positive: hsl(120 40% 60%);
-    --color-negative: hsl(0 70% 70%);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: transparent; }
-  body {
-    font: 13px/1.4 'JetBrains Mono', ui-monospace, monospace;
-    color: var(--color-text-base);
-    padding: 12px 14px;
-  }
-  .row { display: flex; gap: 12px; align-items: center; }
-  .muted { color: var(--color-text-subdue); }
-  .hl { color: var(--color-text-highlight); }
-  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-subdue); }
+  /* Only used until Glance's stylesheet is loaded, or when opened on its own. */
+  html { background: transparent; }
+  body { margin: 0; background: transparent; overflow: hidden;
+         font-family: 'JetBrains Mono', ui-monospace, monospace; color: hsl(240 8% 70%); }
+  .standalone .widget-content { padding: 12px 14px; background: hsl(240 8% 11%); border-radius: 5px; }
+  .standalone .size-h3 { font-size: 15px; }
+  .standalone .size-h6 { font-size: 10px; }
+  .standalone .color-highlight { color: hsl(240 8% 92%); }
+  .standalone .color-negative { color: hsl(0 70% 70%); }
+  .standalone .color-subdue { color: hsl(240 8% 50%); }
+  .flex { display: flex; } .justify-between { justify-content: space-between; }
+  .items-center { align-items: center; } .text-center { text-align: center; }
 
-  #connect-panel { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  button {
-    font: inherit; color: var(--color-text-highlight); cursor: pointer;
-    background: var(--color-widget-background-highlight);
-    border: 1px solid var(--color-separator); border-radius: 5px; padding: 4px 10px;
-  }
-  button:hover { border-color: var(--color-primary); }
-  button.small { font-size: 11px; padding: 1px 7px; color: var(--color-text-subdue); }
-
-  .batteries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .bat .bar { height: 6px; border-radius: 3px; background: var(--color-widget-background-highlight); overflow: hidden; margin-top: 4px; }
-  .bat .fill { height: 100%; width: 0; background: var(--color-positive); transition: width .4s; }
-  .bat.low .fill { background: var(--color-negative); }
-  .bat .value { font-size: 18px; color: var(--color-text-highlight); }
-  .bat.off .value { font-size: 13px; color: var(--color-text-subdue); }
-
-  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
-  .numbers .value { font-size: 18px; color: var(--color-text-highlight); }
-
-  svg { width: 100%; height: auto; display: block; }
-  .key rect { stroke: var(--color-separator); stroke-width: .03; }
-  .key text { font-size: .32px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-
-  .layers { margin-top: 10px; display: grid; gap: 4px; }
-  .layer { display: grid; grid-template-columns: 6.5em 1fr 4.5em; gap: 8px; align-items: center; }
-  .layer .bar { height: 6px; border-radius: 3px; background: var(--color-widget-background-highlight); overflow: hidden; }
-  .layer .fill { height: 100%; background: var(--color-primary); width: 0; transition: width .4s; }
-  .layer .count { text-align: right; }
-  .layer.active .name { color: var(--color-primary); }
-  footer { margin-top: 10px; justify-content: space-between; }
+  /* Layout specific to this widget. The box fills the whole iframe, whatever
+     height is set in glance.yml, with the stats centred in it. */
+  html, body { height: 100%; }
+  body > .widget-content { box-sizing: border-box; height: 100%;
+                           display: flex; flex-direction: column; justify-content: center; }
+  .stats > div { min-width: 0; }
+  .stats .size-h3 { white-space: nowrap; }
+  #connect-button { font: inherit; cursor: pointer; background: none; border: none; padding: 0;
+                    color: var(--color-primary, hsl(43 50% 70%)); text-decoration: underline; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="widget-content">
 
-<div id="connect-panel">
-  <div id="connect-message" class="muted">Plug in the TOTEM dongle, then connect.</div>
-  <button id="connect-button">Connect TOTEM dongle</button>
-</div>
-
-<div id="stats" hidden>
-  <div class="batteries">
-    <div class="bat" id="bat-left"><div class="label">Left</div><div class="value">–</div><div class="bar"><div class="fill"></div></div></div>
-    <div class="bat" id="bat-right"><div class="label">Right</div><div class="value">–</div><div class="bar"><div class="fill"></div></div></div>
+  <div id="connect-panel" class="flex justify-between items-center">
+    <span id="connect-message" class="color-subdue">Plug in the TOTEM dongle</span>
+    <button id="connect-button">connect</button>
   </div>
 
-  <div class="numbers">
-    <div><div class="label">WPM</div><div class="value" id="wpm">0</div></div>
-    <div><div class="label">Presses</div><div class="value" id="total">0</div></div>
-    <div><div class="label">Uptime</div><div class="value" id="uptime">–</div></div>
+  <div id="stats" class="stats flex justify-between text-center" hidden>
+    <div><div class="color-highlight size-h3" id="bat-left">–</div><div class="size-h6">LEFT</div></div>
+    <div><div class="color-highlight size-h3" id="bat-right">–</div><div class="size-h6">RIGHT</div></div>
+    <div><div class="color-highlight size-h3" id="wpm">0</div><div class="size-h6">WPM</div></div>
+    <div><div class="color-highlight size-h3" id="total">0</div><div class="size-h6">KEYS</div></div>
+    <div><div class="color-highlight size-h3" id="uptime">–</div><div class="size-h6">UPTIME</div></div>
   </div>
 
-  <svg id="heatmap" viewBox="-0.1 -0.1 15.2 4.95" role="img" aria-label="Key press heatmap"></svg>
-
-  <div class="layers" id="layers"></div>
-
-  <footer class="row">
-    <span class="muted" id="status-line"></span>
-    <button class="small" id="reset-button" title="Set all counters on the dongle to zero">reset counts</button>
-  </footer>
 </div>
 
 <script>
 'use strict';
 
-// ---- Keyboard description (TOTEM, 38 keys) -------------------------------
+// ---- Look like a native Glance widget -----------------------------------
 
-// Key positions in key units, in ZMK key-position order (from config/totem.json).
-const KEY_POS = [[1,1.4],[2,0.6],[3,0],[4,0.5],[5,0.65],[9,0.65],[10,0.5],[11,0],[12,0.6],[13,1.4],
-  [1,2.4],[2,1.6],[3,1],[4,1.5],[5,1.65],[9,1.65],[10,1.5],[11,1],[12,1.6],[13,2.4],
-  [0,2.9],[1,3.4],[2,2.6],[3,2],[4,2.5],[5,2.65],[9,2.65],[10,2.5],[11,2],[12,2.6],[13,3.4],[14,2.9],
-  [3.6,3.5],[4.8,3.65],[6,3.85],[8,3.85],[9.2,3.65],[10.4,3.5]];
+function adoptGlanceStyle() {
+  let parentDoc;
+  try { parentDoc = window.parent !== window ? window.parent.document : null; } catch { parentDoc = null; }
+  if (!parentDoc) { document.documentElement.classList.add('standalone'); return; }
 
-// Base-layer labels, for orientation on the heatmap.
-const KEY_LABELS = ['Q','W','E','R','T','Y','U','I','O','P',
-  'A','S','D','F','G','H','J','K','L',';',
-  'Ctl','Z','X','C','V','B','N','M',',','.','`',"'",
-  'Esc','L1','Spc','Spc','L2','Ent'];
-
-const LAYER_NAMES = ['Base', 'L1', 'L2', 'L3', 'L5'];
+  // Glance's stylesheets and theme <style> blocks, plus the attributes on <html>
+  // (theme class, light/dark) that its CSS keys off.
+  for (const el of parentDoc.querySelectorAll('link[rel="stylesheet"], style')) {
+    document.head.append(el.cloneNode(true));
+  }
+  for (const { name, value } of parentDoc.documentElement.attributes) {
+    if (name === 'class' || name.startsWith('data-')) document.documentElement.setAttribute(name, value);
+  }
+  document.documentElement.setAttribute('style', parentDoc.documentElement.getAttribute('style') ?? '');
+  // Paint the page colour behind the widget box: Chrome can show a white
+  // backdrop through a transparent iframe (e.g. at the box's rounded corners).
+  const pageBackground = getComputedStyle(parentDoc.body).backgroundColor;
+  document.documentElement.style.background = pageBackground;
+  document.body.style.background = pageBackground;
+}
 
 // ---- Protocol (see src/totem_stats.c) ------------------------------------
 
 const FILTERS = [{ vendorId: 0x1D50, productId: 0x615E, usagePage: 0xFF60, usage: 0x61 }];
 const REPORT_SIZE = 32;
-const CMD = { STATUS: 0x01, KEYS: 0x02, LAYERS: 0x03, RESET: 0x04 };
-const KEYS_PER_PAGE = 7;
+const CMD_STATUS = 0x01;
 
 let device = null;
-let pending = null;          // { cmd, resolve, reject, timer }
-let queue = Promise.resolve();
+let pending = null;   // { resolve, reject, timer }
 
 function onInputReport(event) {
-  const data = new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength);
-  if (pending && data[0] === pending.cmd) {
+  const v = event.data;
+  if (pending && v.getUint8(0) === CMD_STATUS) {
     clearTimeout(pending.timer);
     const p = pending; pending = null;
-    p.resolve(new DataView(data.buffer, data.byteOffset, data.byteLength));
+    p.resolve(v);
   }
 }
 
-// Requests go out one at a time; each waits for its own reply.
-function request(cmd, arg = 0) {
-  const run = () => new Promise(async (resolve, reject) => {
+function requestStatus(dev) {
+  if (pending) return Promise.reject(new Error('busy'));
+  return new Promise(async (resolve, reject) => {
+    pending = { resolve, reject, timer: setTimeout(() => { pending = null; reject(new Error('timeout')); }, 1000) };
     const out = new Uint8Array(REPORT_SIZE);
-    out[0] = cmd; out[1] = arg;
-    pending = { cmd, resolve, reject, timer: setTimeout(() => { pending = null; reject(new Error('timeout')); }, 1000) };
-    try { await device.sendReport(0, out); }
+    out[0] = CMD_STATUS;
+    try { await dev.sendReport(0, out); }
     catch (err) { clearTimeout(pending?.timer); pending = null; reject(err); }
   });
-  const result = queue.then(run, run);
-  queue = result.catch(() => {});
-  return result;
 }
 
-// ---- Device connection ---------------------------------------------------
+// ---- Connection ----------------------------------------------------------
 
 async function openDevice(dev) {
-  if (!dev.opened) await dev.open();
-  dev.addEventListener('inputreport', onInputReport);
-  const status = await requestStatusFrom(dev);
-  if (!status) { await dev.close(); return false; }
-  device = dev;
-  showStats(true);
-  return true;
-}
-
-async function requestStatusFrom(dev) {
-  device = dev;
   try {
-    const v = await request(CMD.STATUS);
-    return v.getUint8(1) === 'T'.charCodeAt(0) ? v : null;   // check it's our firmware
-  } catch { return null; }
-  finally { device = null; }
+    if (!dev.opened) await dev.open();
+    dev.addEventListener('inputreport', onInputReport);
+    const v = await requestStatus(dev);
+    if (v.getUint8(1) !== 'T'.charCodeAt(0)) throw new Error('not the TOTEM stats firmware');
+    device = dev;
+    show(true);
+    render(v);
+    return true;
+  } catch {
+    dev.removeEventListener('inputreport', onInputReport);
+    return false;
+  }
 }
 
 async function tryGrantedDevices() {
@@ -183,66 +138,40 @@ async function tryGrantedDevices() {
   return false;
 }
 
-function showStats(connected) {
+function show(connected) {
   document.getElementById('stats').hidden = !connected;
   document.getElementById('connect-panel').hidden = connected;
 }
 
-function setConnectMessage(text) {
+function message(text, canConnect = true) {
   document.getElementById('connect-message').textContent = text;
+  document.getElementById('connect-button').hidden = !canConnect;
+  show(false);
 }
 
 // ---- Rendering -----------------------------------------------------------
 
-const keyEls = [];
-function buildHeatmap() {
-  const svg = document.getElementById('heatmap');
-  const ns = 'http://www.w3.org/2000/svg';
-  KEY_POS.forEach(([x, y], i) => {
-    const g = document.createElementNS(ns, 'g');
-    g.setAttribute('class', 'key');
-    const r = document.createElementNS(ns, 'rect');
-    Object.entries({ x: x + 0.05, y: y + 0.05, width: 0.9, height: 0.9, rx: 0.12 })
-      .forEach(([k, v]) => r.setAttribute(k, v));
-    const t = document.createElementNS(ns, 'text');
-    t.setAttribute('x', x + 0.5); t.setAttribute('y', y + 0.5);
-    t.textContent = KEY_LABELS[i] ?? '';
-    const title = document.createElementNS(ns, 'title');
-    g.append(r, t, title);
-    svg.append(g);
-    keyEls.push({ r, t, title });
-  });
-  paintHeatmap(new Array(KEY_POS.length).fill(0));
+function compact(n) {
+  if (n < 1000) return String(n);
+  if (n < 1e6) return (n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace(/\.0$/, '') + 'k';
+  return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
 }
 
-function paintHeatmap(counts) {
-  const max = Math.max(1, ...counts);
-  counts.forEach((c, i) => {
-    const el = keyEls[i]; if (!el) return;
-    const a = c === 0 ? 0 : 0.12 + 0.88 * Math.sqrt(c / max);
-    el.r.style.fill = c === 0
-      ? 'var(--color-widget-background-highlight)'
-      : `color-mix(in srgb, var(--color-primary) ${Math.round(a * 100)}%, var(--color-widget-background-highlight))`;
-    el.t.style.fill = a > 0.6 ? 'var(--color-background)' : 'var(--color-text-base)';
-    el.title.textContent = `${KEY_LABELS[i]}: ${c.toLocaleString()} presses`;
-  });
-}
-
-function setBattery(id, level, known) {
-  const el = document.getElementById(id);
-  const connected = level > 0;
-  el.classList.toggle('off', !connected);
-  el.classList.toggle('low', connected && level < 20);
-  el.querySelector('.value').textContent = connected ? `${level}%` : (known ? 'not connected' : 'waiting…');
-  el.querySelector('.fill').style.width = `${connected ? level : 0}%`;
-}
-
-function formatUptime(s) {
+function uptime(s) {
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+  return d ? `${d}d${h}h` : h ? `${h}h${m}m` : `${m}m`;
 }
 
-function renderStatus(v) {
+function setBattery(id, level) {
+  const el = document.getElementById(id);
+  el.textContent = level > 0 ? `${level}%` : 'off';
+  el.classList.toggle('color-highlight', level >= 20);
+  el.classList.toggle('color-negative', level > 0 && level < 20);
+  el.classList.toggle('color-subdue', level === 0);
+  el.title = level > 0 ? '' : 'not connected';
+}
+
+function render(v) {
   // The dongle knows each half as a connection slot. Which slot is which half
   // is learned from the first key press; until then, slots are shown in order.
   const slots = [0, 1].map(i => ({ level: v.getUint8(6 + i), side: v.getUint8(8 + i) }));
@@ -250,82 +179,33 @@ function renderStatus(v) {
   const unknown = slots.filter(s => s.side === 0);
   left ??= unknown.shift();
   right ??= unknown.shift();
-  setBattery('bat-left', left?.level ?? 0, true);
-  setBattery('bat-right', right?.level ?? 0, true);
+  setBattery('bat-left', left?.level ?? 0);
+  setBattery('bat-right', right?.level ?? 0);
+
   document.getElementById('wpm').textContent = v.getUint8(10);
-  document.getElementById('uptime').textContent = formatUptime(v.getUint32(12, true));
-  document.getElementById('total').textContent = v.getUint32(16, true).toLocaleString();
-  activeLayer = v.getUint8(11);
-  return { nKeys: v.getUint8(3) };
+  const total = v.getUint32(16, true);
+  const totalEl = document.getElementById('total');
+  totalEl.textContent = compact(total);
+  totalEl.title = `${total.toLocaleString()} key presses`;
+  document.getElementById('uptime').textContent = uptime(v.getUint32(12, true));
 }
-
-let activeLayer = 0;
-function renderLayers(counts) {
-  const root = document.getElementById('layers');
-  const max = Math.max(1, ...counts);
-  root.replaceChildren(...counts.map((c, i) => {
-    const row = document.createElement('div');
-    row.className = 'layer' + (i === activeLayer ? ' active' : '');
-    row.innerHTML = `<span class="name"></span><div class="bar"><div class="fill"></div></div><span class="count muted"></span>`;
-    row.querySelector('.name').textContent = LAYER_NAMES[i] ?? `Layer ${i}`;
-    row.querySelector('.fill').style.width = `${(c / max) * 100}%`;
-    row.querySelector('.count').textContent = c.toLocaleString();
-    return row;
-  }));
-}
-
-// ---- Polling -------------------------------------------------------------
-
-let nKeys = KEY_POS.length;
-let tick = 0;
 
 async function poll() {
   if (!device) return;
-  try {
-    ({ nKeys } = renderStatus(await request(CMD.STATUS)));
-    if (tick++ % 3 === 0) {               // heavier reads every ~6 s
-      const counts = [];
-      for (let page = 0; page * KEYS_PER_PAGE < nKeys; page++) {
-        const v = await request(CMD.KEYS, page);
-        for (let i = 0; i < v.getUint8(2); i++) counts.push(v.getUint32(3 + i * 4, true));
-      }
-      paintHeatmap(counts);
-      const lv = await request(CMD.LAYERS);
-      renderLayers(Array.from({ length: lv.getUint8(1) }, (_, i) => lv.getUint32(2 + i * 4, true)));
-    }
-    document.getElementById('status-line').textContent = 'live';
-  } catch (err) {
-    document.getElementById('status-line').textContent = 'no answer from dongle';
-  }
-}
-
-// ---- Theme: borrow Glance's colours when embedded in it ------------------
-
-function adoptGlanceTheme() {
-  try {
-    const parentStyle = getComputedStyle(window.parent.document.documentElement);
-    for (const name of ['--color-background', '--color-widget-background', '--color-widget-background-highlight',
-      '--color-separator', '--color-text-base', '--color-text-highlight', '--color-text-subdue',
-      '--color-primary', '--color-positive', '--color-negative']) {
-      const value = parentStyle.getPropertyValue(name).trim();
-      if (value) document.documentElement.style.setProperty(name, value);
-    }
-    const font = getComputedStyle(window.parent.document.body).fontFamily;
-    if (font) document.body.style.fontFamily = font;
-  } catch { /* not inside Glance, or a different origin: keep the defaults */ }
+  try { render(await requestStatus(device)); }
+  catch (err) { if (err.message !== 'busy') document.getElementById('stats').style.opacity = 0.5; return; }
+  document.getElementById('stats').style.opacity = '';
 }
 
 // ---- Start ---------------------------------------------------------------
 
 async function main() {
-  adoptGlanceTheme();
-  buildHeatmap();
+  adoptGlanceStyle();
 
   if (!('hid' in navigator)) {
-    document.getElementById('connect-button').hidden = true;
-    setConnectMessage(window.isSecureContext
-      ? 'This browser has no WebHID. Use Chrome, Edge or another Chromium browser.'
-      : 'USB access needs a secure page. Open Glance over https, or allow this address in chrome://flags/#unsafely-treat-insecure-origin-as-secure');
+    message(window.isSecureContext
+      ? 'Needs Chrome or Edge (WebHID)'
+      : 'Needs https, or allow this address in chrome://flags/#unsafely-treat-insecure-origin-as-secure', false);
     return;
   }
 
@@ -333,24 +213,18 @@ async function main() {
     try {
       const picked = await navigator.hid.requestDevice({ filters: FILTERS });
       for (const dev of picked) if (await openDevice(dev)) return;
-      if (picked.length) setConnectMessage('That device did not answer. Is the dongle running the stats firmware?');
-    } catch (err) { setConnectMessage(`Could not connect: ${err.message}`); }
-  });
-
-  document.getElementById('reset-button').addEventListener('click', async () => {
-    if (!confirm('Reset all key counters on the dongle?')) return;
-    try { await request(CMD.RESET); tick = 0; poll(); } catch {}
+      if (picked.length) message('No answer: is the dongle on the stats firmware?');
+    } catch (err) { message(`Could not connect: ${err.message}`); }
   });
 
   navigator.hid.addEventListener('connect', () => { if (!device) tryGrantedDevices(); });
   navigator.hid.addEventListener('disconnect', (e) => {
-    if (e.device === device) { device = null; pending = null; showStats(false); setConnectMessage('Dongle unplugged. Plug it back in.'); }
+    if (e.device === device) { device = null; pending = null; message('Dongle unplugged', false); }
   });
 
-  // Reconnect without a prompt if this page was given access before.
+  // Reconnects without a prompt if this page was given access before.
   await tryGrantedDevices();
   setInterval(poll, 2000);
-  poll();
 }
 
 main();

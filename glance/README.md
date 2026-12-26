@@ -1,16 +1,14 @@
 # TOTEM stats widget for Glance
 
-`totem-stats.html` is a [Glance](https://github.com/glanceapp/glance) widget. It shows live stats from the TOTEM dongle:
+`totem-stats.html` is a [Glance](https://github.com/glanceapp/glance) widget that shows live stats from the TOTEM dongle: battery of each half, WPM, key presses and uptime.
 
-- battery level of each half
-- WPM
-- total key presses and dongle uptime
-- a per-key heatmap
-- presses per layer
+![Preview](preview.png)
+
+It loads Glance's own stylesheet and theme, so it looks like a native widget and follows your theme colours.
 
 There's no extra program. The page talks to the dongle over USB from the browser, using WebHID in Chrome, Edge or another Chromium browser. Glance only serves the file, so it doesn't matter that Glance runs on another machine. The dongle just needs to be plugged into the computer the browser runs on.
 
-Stats live in the dongle's RAM. They reset when the dongle loses power, or with the widget's **reset counts** button.
+Stats live in the dongle's RAM. Key presses and uptime reset when the dongle loses power.
 
 ## Requirements
 
@@ -34,8 +32,9 @@ Copy `totem-stats.html` into that folder. With Docker, mount a folder from the h
 
 ```yaml
 - type: iframe
+  title: TOTEM
   source: /assets/totem-stats.html
-  height: 380   # about 380 in a small column, 440 in a full one
+  height: 70
 ```
 
 Use the relative path `/assets/…`. The page must load from the same address as Glance itself. That lets it use USB inside Glance's iframe and pick up Glance's theme colours.
@@ -52,10 +51,11 @@ This only marks that one address as secure, and only in this browser.
 
 ### 4. Connect once
 
-Click **Connect TOTEM dongle** in the widget and choose **TOTEM** in the browser's device list. Chrome remembers the permission, so the widget reconnects automatically on every later visit, and when you plug the dongle back in.
+Click **connect** in the widget and choose **TOTEM** in the browser's device list. Chrome remembers the permission, so the widget reconnects automatically on every later visit, and when you plug the dongle back in.
 
 ## Notes
 
-- **Combos:** key presses that trigger a combo may not show up in the per-key counts. That depends on whether the combo or the stats code sees the key first.
+- **Battery colours:** a battery below 20 % is shown in your theme's red. **off** means that half isn't connected.
+- **Keys:** counts physical key presses since the dongle started. Presses that trigger a combo may not be counted.
 - **Which half is which:** the dongle tracks the halves by connection, not by name. The widget works out which is left and which is right from the first key press after the dongle starts. Before that, the two battery levels might appear swapped.
 - **Protocol:** 32-byte raw HID reports on usage page `0xFF60`, usage `0x61`. See the comment at the top of `src/totem_stats.c`.
