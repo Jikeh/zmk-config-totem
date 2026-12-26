@@ -82,6 +82,9 @@ function adoptGlanceStyle() {
   const pageBackground = getComputedStyle(parentDoc.body).backgroundColor;
   document.documentElement.style.background = pageBackground;
   document.body.style.background = pageBackground;
+  // Glance's CSS gives <body> a permanent scrollbar; the widget never scrolls.
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
 }
 
 // ---- Protocol (see src/totem_stats.c) ------------------------------------
