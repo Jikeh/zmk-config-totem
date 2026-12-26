@@ -30,7 +30,7 @@
 
   /* Layout specific to this widget. The box fills the whole iframe, whatever
      height is set in glance.yml, with the stats centred in it. */
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow: hidden !important; }  /* Glance's CSS forces a scrollbar on body */
   body > .widget-content { box-sizing: border-box; height: 100%;
                            display: flex; flex-direction: column; justify-content: center; }
   .stats > div { min-width: 0; }
