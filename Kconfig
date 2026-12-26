@@ -1,0 +1,8 @@
+config TOTEM_STATS
+    bool "TOTEM stats (battery, key counts, WPM) over raw HID"
+    depends on RAW_HID
+    depends on ZMK_SPLIT_ROLE_CENTRAL
+    select ZMK_WPM
+    help
+      Answers stats requests from the host over the raw HID interface
+      (zmk-raw-hid). Used by the Glance widget in glance/totem-stats.html.

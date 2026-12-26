@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - "keymap-drawer/**"
       - "README.md"
+      - "glance/**"
   pull_request:
 
 jobs:

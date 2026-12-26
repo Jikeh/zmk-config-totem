@@ -12,11 +12,11 @@
 include:
   # --- With the dongle ---
   - board: xiao_ble//zmk
-    shield: totem_dongle rgbled_adapter
+    shield: totem_dongle rgbled_adapter raw_hid_adapter
     artifact-name: totem_dongle
   # Dongle with ZMK Studio enabled: live keymap editing over USB at https://zmk.studio
   - board: xiao_ble//zmk
-    shield: totem_dongle rgbled_adapter
+    shield: totem_dongle rgbled_adapter raw_hid_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: totem_dongle_studio

@@ -44,6 +44,10 @@ Each XIAO's onboard RGB LED shows battery level: **green** above 80 %, **yellow*
 
 Connection-status blinks are hidden: their colours are set to off in `config/totem.conf`.
 
+## Stats widget (dongle setup)
+
+The dongle firmware also reports stats over USB: battery per half, WPM, key presses, a per-key heatmap and presses per layer. [`glance/totem-stats.html`](glance/totem-stats.html) is a [Glance](https://github.com/glanceapp/glance) widget that reads them straight from the browser (WebHID), with no extra program. See [`glance/README.md`](glance/README.md) for setup.
+
 ## Layout of the repo
 
 | Path | What it is |
@@ -51,8 +55,10 @@ Connection-status blinks are hidden: their colours are set to off in `config/tot
 | `config/totem.keymap` | Keymap |
 | `config/totem.conf` | Firmware options: mouse keys, battery reporting for the halves. Deep sleep is set per device in `boards/shields/totem/*.conf` |
 | `config/totem.json` | Key positions for the keymap editor and keymap-drawer |
-| `config/west.yml` | ZMK version (`main`) and the LED battery-indicator module |
+| `config/west.yml` | ZMK version (`main`), the LED battery-indicator module and the raw HID module |
 | `build.yaml` | Which firmware files GitHub Actions builds |
+| `src/totem_stats.c`, `Kconfig`, `CMakeLists.txt` | Stats firmware for the dongle (raw HID) |
+| `glance/` | Glance widget showing those stats |
 | `boards/shields/totem/` | TOTEM hardware definition: matrix pins, transform, physical layout (for ZMK Studio), and the dongle (`totem_dongle.*`) |
 
 Matrix pins: rows on XIAO D0–D3. Columns on D4, D5, D10, D9, D8 on the left, and the same pins in reverse order on the right.
